@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ArtistController;
@@ -61,4 +62,18 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/albums/{album:slug}/save', [LibraryController::class, 'toggleAlbum'])
         ->name('albums.save');
+});
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/search', Admin\SearchController::class)->name('search');
+
+    Route::post('/songs/bulk', [Admin\SongController::class, 'bulk'])->name('songs.bulk');
+    Route::resource('songs', Admin\SongController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('albums', Admin\AlbumController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('artists', Admin\ArtistController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('genres', Admin\GenreController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    Route::patch('/users/{user}/suspend', [Admin\UserController::class, 'toggleSuspend'])->name('users.suspend');
+    Route::resource('users', Admin\UserController::class)->only(['index', 'store', 'update', 'destroy']);
 });

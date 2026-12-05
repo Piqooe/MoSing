@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <a href="#" class="hidden truncate text-sm text-text-secondary group-hover:text-white hover:underline md:block">{{ $song->album->title }}</a>
+    <a href="#" class="hidden truncate text-sm text-text-secondary group-hover:text-white hover:underline md:block">{{ $song->album?->title ?? $song->title }}</a>
 
     @if ($addAction)
         <form method="POST" action="{{ $addAction }}">

@@ -35,7 +35,7 @@
     </div>
 
     @if ($showAlbum)
-        <a href="#" class="hidden truncate text-sm text-text-secondary group-hover:text-white hover:underline md:block">{{ $song->album->title }}</a>
+        <a href="#" class="hidden truncate text-sm text-text-secondary group-hover:text-white hover:underline md:block">{{ $song->album?->title ?? $song->title }}</a>
     @endif
 
     <span @class(['hidden truncate text-sm text-text-secondary tabular-nums', $showAlbum ? 'xl:block' : 'md:block'])>{{ $meta ?? \App\Support\Format::plays($song->plays) }}</span>

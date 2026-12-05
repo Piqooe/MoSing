@@ -168,5 +168,7 @@ class DatabaseSeeder extends Seeder
         foreach ($categories as $cat) {
             \App\Models\Category::updateOrCreate(['slug' => $cat['slug']], $cat);
         }
+
+        $this->call(AdminSeeder::class);
     }
 }

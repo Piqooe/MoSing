@@ -7,7 +7,7 @@
 
 <footer class="hidden h-[88px] shrink-0 items-center justify-between gap-4 border-t border-border bg-sidebar px-4 md:flex" aria-label="Now playing">
     <div class="flex w-[200px] min-w-0 items-center gap-3.5 lg:w-[300px]">
-        <x-cover :src="$nowPlaying->cover_url" :art="$nowPlaying->artwork" :seed="$nowPlaying->album->title" class="size-14 rounded" />
+        <x-cover :src="$nowPlaying->cover_url" :art="$nowPlaying->artwork" :seed="$nowPlaying->album?->title ?? $nowPlaying->title" class="size-14 rounded" />
         <div class="flex min-w-0 flex-col gap-1">
             <a href="#" class="truncate text-sm font-semibold hover:underline">{{ $nowPlaying->title }}</a>
             <a href="#" class="truncate text-xs text-text-secondary hover:text-white hover:underline">{{ $nowPlaying->artist->name }}</a>

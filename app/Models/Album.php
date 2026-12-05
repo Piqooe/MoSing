@@ -17,6 +17,7 @@ class Album extends Model
         'cover_url',
         'artwork',
         'description',
+        'status',
     ];
 
     protected function casts(): array

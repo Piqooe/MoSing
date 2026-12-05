@@ -16,6 +16,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name', 'email',
         'avatar_url', 'password',
+        'role', 'plan', 'status', 'last_active_at',
     ];
 
     protected $hidden = [
@@ -27,7 +28,27 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'last_active_at' => 'datetime',
         ];
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isOnline(): bool
+    {
+        return $this->last_active_at !== null && $this->last_active_at->gt(now()->subMinutes(5));
+    }
+
+    public function initials(): string
+    {
+        return collect(preg_split('/\s+/', trim($this->name)))
+            ->filter()
+            ->take(2)
+            ->map(fn (string $part) => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
     }
 
     public function playlists(): HasMany

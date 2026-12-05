@@ -269,7 +269,7 @@
             const toItem = {
                 song: (s) => ({
                     key: `song-${s.id}`, id: s.id, type: 'song', title: s.title, subtitle: s.artist?.name ?? '',
-                    src: s.album?.cover_url, art: s.album?.artwork ?? s.artist?.artwork, seed: s.album?.title ?? s.title,
+                    src: s.cover_url, art: s.album?.artwork ?? s.artist?.artwork, seed: s.album?.title ?? s.title,
                     duration: s.duration, is_liked: Boolean(s.is_liked),
                 }),
                 artist: (a) => ({
