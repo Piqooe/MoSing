@@ -13,6 +13,10 @@
 
     // Helper kecil untuk menentukan URL tujuan item library
     $resolveLibraryHref = function ($item) {
+        if (($item->type ?? '') === 'liked') {
+            return route('liked-songs');
+        }
+
         $slug = $item->slug ?? null;
         if (! $slug) return '#';
 

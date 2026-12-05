@@ -157,16 +157,16 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $categories = [
-            ['name' => 'Pop Hits', 'slug' => 'pop-hits', 'color' => 'from-pink-500 to-rose-600'],
-            ['name' => 'Chill & Lo-Fi', 'slug' => 'chill-lofi', 'color' => 'from-indigo-500 to-blue-600'],
-            ['name' => 'Indie Lokal', 'slug' => 'indie-lokal', 'color' => 'from-emerald-500 to-teal-600'],
-            ['name' => 'Rock & Alternative', 'slug' => 'rock-alternative', 'color' => 'from-orange-500 to-red-600'],
-            ['name' => 'R&B / Soul', 'slug' => 'rnb-soul', 'color' => 'from-purple-500 to-violet-600'],
-            ['name' => 'Focus & Study', 'slug' => 'focus-study', 'color' => 'from-cyan-500 to-sky-600'],
+            ['name' => 'Pop Hits', 'slug' => 'pop-hits', 'color' => '#E11D48'],
+            ['name' => 'Chill & Lo-Fi', 'slug' => 'chill-lofi', 'color' => '#4F46E5'],
+            ['name' => 'Indie Lokal', 'slug' => 'indie-lokal', 'color' => '#059669'],
+            ['name' => 'Rock & Alternative', 'slug' => 'rock-alternative', 'color' => '#EA580C'],
+            ['name' => 'R&B / Soul', 'slug' => 'rnb-soul', 'color' => '#9333EA'],
+            ['name' => 'Focus & Study', 'slug' => 'focus-study', 'color' => '#0284C7'],
         ];
 
         foreach ($categories as $cat) {
-            \App\Models\Category::firstOrCreate(['slug' => $cat['slug']], $cat);
+            \App\Models\Category::updateOrCreate(['slug' => $cat['slug']], $cat);
         }
     }
 }
