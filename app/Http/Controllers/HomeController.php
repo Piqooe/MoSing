@@ -123,23 +123,39 @@ class HomeController extends Controller
 
     public function likedSongs(): View
     {
-        $songs = DummyMusic::songs()->values()->map(function ($song, $index) {
-            $song->added_at = match ($index) {
-                0 => 'Just now',
-                1 => 'Today',
-                2 => 'Yesterday',
-                3 => '2 days ago',
-                default => now()->subDays($index * 3)->format('M j, Y'),
-            };
+        $user = auth()->user() ?? \App\Models\User::where('email', 'alya@mosing.app')->first();
 
-            return $song;
-        });
+        if ($user && method_exists($user, 'likedSongs')) {
+            $songs = $user->likedSongs()
+                ->with(['artist', 'album'])
+                ->get()
+                ->values()
+                ->map(function ($song) {
+                    $song->is_liked = true;
+                    $song->added_at = $song->pivot?->created_at
+                        ? $song->pivot->created_at->diffForHumans()
+                        : 'Recently added';
+
+                    return $song;
+                });
+        } else {
+            $songs = DummyMusic::songs()->where('is_liked', true)->values()->map(function ($song, $index) {
+                $song->added_at = match ($index) {
+                    0 => 'Just now',
+                    1 => 'Today',
+                    2 => 'Yesterday',
+                    default => now()->subDays($index * 3)->format('M j, Y'),
+                };
+
+                return $song;
+            });
+        }
 
         return view('liked-songs', [
             'user' => $this->resolveUser(),
             'songs' => $songs,
-            'likedCount' => $songs->where('is_liked', true)->count(),
-            'totalDuration' => $songs->where('is_liked', true)->sum('duration'),
+            'likedCount' => $songs->count(),
+            'totalDuration' => $songs->sum('duration'),
         ]);
     }
 

@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\PlaylistController;
 use App\Http\Controllers\SearchPageController;
+use App\Http\Controllers\Api\SongController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -25,6 +26,10 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/songs/{song}/like', [SongController::class, 'toggleLike'])->name('songs.like');
+});
 
 // Halaman Detail Album & Artis
 Route::get('/albums/{album:slug}', [AlbumController::class, 'show'])->name('albums.show');
