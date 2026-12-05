@@ -26,8 +26,12 @@
             </main>
         </div>
 
-        @include('partials.mini-player')
-        @include('partials.player')
+        {{-- Nonaktifkan sementara player statis bawaan agar tidak dobel --}}
+        {{-- @include('partials.mini-player') --}}
+        {{-- @include('partials.player') --}}
+
+        <x-now-playing-bar :now-playing="$nowPlaying" />
+
         @include('partials.bottom-nav')
     </div>
 
@@ -42,6 +46,10 @@
         </button>
     </div>
 
+    <x-create-playlist-modal />
+
     @include('partials.sidebar-scroll')
+    @include('partials.library-filter')
+    @include('partials.library-toggle')
 </body>
 </html>

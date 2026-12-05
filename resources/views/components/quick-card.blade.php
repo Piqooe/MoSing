@@ -10,7 +10,7 @@
         <x-cover :src="$cover" :art="$art" :seed="$title" class="size-[52px] md:size-16" />
     @endif
 
-    <a href="{{ $href }}" @class([
+    <a href="{{ $liked ? route('liked-songs') : $href }}" @class([
         'min-w-0 flex-1 truncate text-xs font-bold outline-none after:absolute after:inset-0 md:text-sm',
         'focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent',
         $playing ? 'text-accent' : 'text-white',
