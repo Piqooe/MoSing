@@ -52,7 +52,7 @@ class Song extends Model
         return $this->belongsToMany(User::class, 'liked_songs')
             ->withTimestamps();
     }
-    
+
     protected function coverUrl(): Attribute
     {
         return Attribute::get(fn () => $this->album?->cover_url);
@@ -70,8 +70,9 @@ class Song extends Model
                 return (bool) $this->attributes['is_liked'];
             }
 
-            $userId = Auth::id() ?? 1;
-            return $this->likedByUsers()->where('user_id', $userId)->exists();
+            $userId = Auth::id();
+
+            return $userId !== null && $this->likedByUsers()->where('user_id', $userId)->exists();
         });
     }
 }

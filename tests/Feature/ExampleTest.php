@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -24,9 +25,12 @@ class ExampleTest extends TestCase
 
     public function test_liked_songs_page_renders_the_saved_tracks(): void
     {
-        $response = $this->get(route('liked-songs'));
+        $this->seed(DatabaseSeeder::class);
+        $user = User::where('email', 'alya@mosing.app')->firstOrFail();
 
-        $response->assertOk()
+        $this->actingAs($user)
+            ->get(route('liked-songs'))
+            ->assertOk()
             ->assertSee('Liked Songs')
             ->assertSee('Starlight Avenue')
             ->assertSee('data-song-like', false);

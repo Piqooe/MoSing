@@ -4,10 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Song;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class SongController extends Controller
 {
@@ -51,12 +49,27 @@ class SongController extends Controller
         ]);
     }
 
-    public function toggleLike(Song $song): JsonResponse
+    public function toggleLike(Request $request, Song $song): JsonResponse
     {
-        $user = Auth::user() ?? User::first();
-        $user->likedSongs()->toggle($song->id);
+        $user = $request->user();
+        abort_unless($user, 401);
 
-        $isLiked = $user->likedSongs()->where('song_id', $song->id)->exists();
+        $validated = $request->validate([
+            'liked' => ['sometimes', 'boolean'],
+        ]);
+
+        if (array_key_exists('liked', $validated)) {
+            if ($validated['liked']) {
+                $user->likedSongs()->syncWithoutDetaching([$song->id]);
+            } else {
+                $user->likedSongs()->detach($song->id);
+            }
+
+            $isLiked = (bool) $validated['liked'];
+        } else {
+            $changes = $user->likedSongs()->toggle($song->id);
+            $isLiked = count($changes['attached']) > 0;
+        }
 
         return response()->json([
             'status' => 'success',
@@ -65,7 +78,7 @@ class SongController extends Controller
         ]);
     }
 
-    public function liked(Request $request): \Illuminate\Http\JsonResponse
+    public function liked(Request $request): JsonResponse
     {
         $likedSongs = $request->user()
             ->likedSongs()

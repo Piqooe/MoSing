@@ -13,37 +13,13 @@ document.addEventListener('click', (event) => {
     button.dataset.history === 'back' ? history.back() : history.forward();
 });
 
-const likedStorageKey = 'mosing:liked-song-overrides';
 const toast = document.querySelector('[data-toast]');
 const toastMessage = toast?.querySelector('[data-toast-message]');
 const toastUndo = toast?.querySelector('[data-toast-undo]');
-let likedOverrides = {};
+const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+const loginUrl = document.querySelector('meta[name="login-url"]')?.content;
 let toastTimer;
 let undoLike = null;
-
-try {
-    const stored = localStorage.getItem(likedStorageKey);
-    if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-            likedOverrides = parsed;
-        }
-    }
-} catch (error) {
-    console.error('Unable to read liked songs from browser storage:', error);
-}
-
-const persistLikedOverrides = () => {
-    try {
-        localStorage.setItem(likedStorageKey, JSON.stringify(likedOverrides));
-        return true;
-    } catch (error) {
-        console.error('Unable to save liked songs to browser storage:', error);
-        return false;
-    }
-};
-
-const hasLikedOverride = (songId) => Object.prototype.hasOwnProperty.call(likedOverrides, songId);
 
 const syncLikeButton = (button, liked) => {
     const title = button.dataset.songTitle || 'song';
@@ -89,11 +65,7 @@ const renderLikedList = () => {
 
 const initializeLikeButtons = (root = document) => {
     root.querySelectorAll('[data-song-like]').forEach((button) => {
-        const songId = button.dataset.songId;
-        const liked = hasLikedOverride(songId)
-            ? likedOverrides[songId] === true
-            : button.dataset.songLiked === 'true';
-        syncLikeButton(button, liked);
+        syncLikeButton(button, button.dataset.songLiked === 'true');
     });
     renderLikedList();
 };
@@ -112,16 +84,73 @@ const showToast = (message, undo = null) => {
     }, 5000);
 };
 
-const updateSongLike = (songId, liked) => {
-    likedOverrides[songId] = liked;
-    const persisted = persistLikedOverrides();
+const setSongLike = async (songId, liked, url = null) => {
+    const buttons = [...document.querySelectorAll('[data-song-like]')]
+        .filter((button) => button.dataset.songId === String(songId));
+    const button = buttons[0];
+    if (!button) return;
 
-    document.querySelectorAll('[data-song-like]').forEach((button) => {
-        if (button.dataset.songId === songId) syncLikeButton(button, liked);
-    });
-    renderLikedList();
+    const previous = button.dataset.songLiked === 'true';
+    if (previous === liked) return;
 
-    return persisted;
+    const endpoint = url || button.dataset.songLikeUrl;
+    if (!endpoint || !csrfToken) {
+        console.error('Unable to update liked song: missing API URL or CSRF token.');
+        showToast('Could not update Liked Songs. Please reload and try again.');
+        return;
+    }
+
+    buttons.forEach((item) => { item.disabled = true; });
+
+    try {
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({ liked }),
+        });
+
+        if (response.status === 401) {
+            if (loginUrl) {
+                window.location.assign(loginUrl);
+            } else {
+                showToast('Log in to save songs to Liked Songs.');
+            }
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(`Like request failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (typeof data.is_liked !== 'boolean') {
+            throw new Error('Like response did not include a valid state.');
+        }
+
+        document.querySelectorAll('[data-song-like]').forEach((item) => {
+            if (item.dataset.songId === String(songId)) {
+                syncLikeButton(item, data.is_liked);
+            }
+        });
+        renderLikedList();
+
+        const title = button.dataset.songTitle || 'Song';
+        showToast(
+            `${data.is_liked ? 'Added' : 'Removed'} ${title} ${data.is_liked ? 'to' : 'from'} Liked Songs`,
+            () => setSongLike(songId, previous, endpoint),
+        );
+    } catch (error) {
+        console.error('Unable to update liked song:', error);
+        showToast('Could not update Liked Songs. Please try again.');
+    } finally {
+        buttons.forEach((item) => { item.disabled = false; });
+    }
 };
 
 document.addEventListener('click', (event) => {
@@ -132,15 +161,7 @@ document.addEventListener('click', (event) => {
         const songId = button.dataset.songId;
         if (!songId) return;
 
-        const previous = button.dataset.songLiked === 'true';
-        const liked = !previous;
-        const persisted = updateSongLike(songId, liked);
-        const title = button.dataset.songTitle || 'Song';
-
-        showToast(
-            `${liked ? 'Added' : 'Removed'} ${title} ${liked ? 'to' : 'from'} Liked Songs${persisted ? '' : ' (not saved on this device)'}`,
-            () => updateSongLike(songId, previous),
-        );
+        void setSongLike(songId, button.dataset.songLiked !== 'true');
         return;
     }
 

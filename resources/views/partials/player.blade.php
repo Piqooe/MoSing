@@ -12,8 +12,13 @@
             <a href="#" class="truncate text-sm font-semibold hover:underline">{{ $nowPlaying->title }}</a>
             <a href="#" class="truncate text-xs text-text-secondary hover:text-white hover:underline">{{ $nowPlaying->artist->name }}</a>
         </div>
-        <button type="button" aria-label="Remove from Liked Songs" aria-pressed="true" class="ml-1 shrink-0 text-accent transition hover:scale-105">
-            <x-lucide-heart class="size-[18px] fill-current" />
+        <button type="button" data-song-like data-song-id="{{ $nowPlaying->id }}" data-song-title="{{ $nowPlaying->title }}"
+            data-song-like-url="{{ route('api.songs.like', $nowPlaying) }}"
+            data-song-liked="{{ $nowPlaying->is_liked ? 'true' : 'false' }}"
+            aria-label="{{ $nowPlaying->is_liked ? 'Remove' : 'Save' }} {{ $nowPlaying->title }} {{ $nowPlaying->is_liked ? 'from' : 'to' }} Liked Songs"
+            aria-pressed="{{ $nowPlaying->is_liked ? 'true' : 'false' }}"
+            @class(['ml-1 shrink-0 transition hover:scale-105', $nowPlaying->is_liked ? 'text-accent' : 'text-text-secondary'])>
+            <x-lucide-heart @class(['size-[18px]', 'fill-current' => $nowPlaying->is_liked]) />
         </button>
     </div>
 

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/home/content', [HomeController::class, 'content'])->name('home.content');
-Route::get('/liked-songs', [HomeController::class, 'likedSongs'])->name('liked-songs');
+Route::get('/liked-songs', [HomeController::class, 'likedSongs'])->middleware('auth')->name('liked-songs');
 Route::get('/ui-kit', [HomeController::class, 'uiKit'])->name('ui-kit');
 Route::get('/search', [SearchPageController::class, 'index'])->name('search');
 

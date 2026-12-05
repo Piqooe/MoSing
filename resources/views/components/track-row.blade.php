@@ -41,6 +41,7 @@
     <span @class(['hidden truncate text-sm text-text-secondary tabular-nums', $showAlbum ? 'xl:block' : 'md:block'])>{{ $meta ?? \App\Support\Format::plays($song->plays) }}</span>
 
     <button type="button" data-song-like data-song-id="{{ $song->id }}" data-song-title="{{ $song->title }}"
+        data-song-like-url="{{ route('api.songs.like', $song) }}"
         data-song-liked="{{ $liked ? 'true' : 'false' }}"
         aria-label="{{ $liked ? 'Remove' : 'Save' }} {{ $song->title }} {{ $liked ? 'from' : 'to' }} Liked Songs"
         aria-pressed="{{ $liked ? 'true' : 'false' }}"
