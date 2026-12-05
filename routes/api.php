@@ -15,7 +15,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::post('/categories', [SearchController::class, 'storeCategory']);
-    Route::post('/songs/{song}/like', [SongController::class, 'toggleLike']);
+    Route::post('/songs/{song}/like', [SongController::class, 'toggleLike'])->name('api.songs.like');
     Route::post('/playlists', [PlaylistController::class, 'store']);
     Route::post('/playlists/{playlist}/songs', [PlaylistController::class, 'addSong']);
     Route::delete('/playlists/{playlist}/songs/{song}', [PlaylistController::class, 'removeSong']);

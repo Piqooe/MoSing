@@ -123,23 +123,24 @@ class HomeController extends Controller
 
     public function likedSongs(): View
     {
-        $songs = DummyMusic::songs()->values()->map(function ($song, $index) {
-            $song->added_at = match ($index) {
-                0 => 'Just now',
-                1 => 'Today',
-                2 => 'Yesterday',
-                3 => '2 days ago',
-                default => now()->subDays($index * 3)->format('M j, Y'),
-            };
+        $user = Auth::user();
+        abort_unless($user instanceof User, 401);
 
-            return $song;
+        $songs = $user->likedSongs()
+            ->with(['artist', 'album'])
+            ->orderByDesc('liked_songs.created_at')
+            ->get();
+
+        $songs->each(function (Song $song): void {
+            $song->setAttribute('is_liked', true);
+            $song->added_at = $song->pivot->created_at?->format('M j, Y') ?? '';
         });
 
         return view('liked-songs', [
-            'user' => $this->resolveUser(),
+            'user' => $user,
             'songs' => $songs,
-            'likedCount' => $songs->where('is_liked', true)->count(),
-            'totalDuration' => $songs->where('is_liked', true)->sum('duration'),
+            'likedCount' => $songs->count(),
+            'totalDuration' => $songs->sum('duration'),
         ]);
     }
 

@@ -175,6 +175,7 @@
             const scrollRoot = document.querySelector('[data-scroll-root]');
 
             const endpoint = @json(url('/api/search'));
+            const songLikeEndpoint = @json(url('/api/songs'));
             const palettes = @json(\App\Support\Artwork::PALETTES);
             const patterns = @json(\App\Support\Artwork::PATTERNS);
             const paletteNames = Object.keys(palettes);
@@ -269,7 +270,7 @@
                 song: (s) => ({
                     key: `song-${s.id}`, id: s.id, type: 'song', title: s.title, subtitle: s.artist?.name ?? '',
                     src: s.album?.cover_url, art: s.album?.artwork ?? s.artist?.artwork, seed: s.album?.title ?? s.title,
-                    duration: s.duration,
+                    duration: s.duration, is_liked: Boolean(s.is_liked),
                 }),
                 artist: (a) => ({
                     key: `artist-${a.id}`, type: 'artist', title: a.name, subtitle: 'Artist', href: `${pageUrl.artist}/${a.slug}`,
@@ -354,8 +355,9 @@
                             <a href="${esc(item.href ?? '#')}" data-item="${esc(item.key)}" class="truncate text-[15px] leading-[18px] text-white outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-accent">${esc(item.title)}</a>
                             <span class="truncate text-[13px] leading-4 text-text-secondary group-hover:text-white">${esc(item.subtitle)}</span>
                         </div>
-                        <button type="button" data-song-like data-song-id="${esc(item.id)}" data-song-title="${esc(item.title)}" data-song-liked="false"
-                            aria-label="Save ${esc(item.title)} to Liked Songs" aria-pressed="false"
+                        <button type="button" data-song-like data-song-id="${esc(item.id)}" data-song-title="${esc(item.title)}"
+                            data-song-like-url="${songLikeEndpoint}/${esc(item.id)}/like" data-song-liked="${item.is_liked ? 'true' : 'false'}"
+                            aria-label="${item.is_liked ? 'Remove' : 'Save'} ${esc(item.title)} ${item.is_liked ? 'from' : 'to'} Liked Songs" aria-pressed="${item.is_liked}"
                             class="relative z-10 flex size-8 items-center justify-center text-text-secondary opacity-0 transition hover:scale-105 hover:text-white group-hover:opacity-100 focus-visible:opacity-100">${icon('heart')}</button>
                         <span class="w-10 text-right text-sm text-text-secondary tabular-nums">${duration(item.duration)}</span>
                     </div>`;

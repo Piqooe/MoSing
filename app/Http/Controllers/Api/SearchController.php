@@ -9,6 +9,7 @@ use App\Models\Playlist;
 use App\Models\Song;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class SearchController extends Controller
 {
@@ -28,13 +29,26 @@ class SearchController extends Controller
             ]);
         }
 
+        $songsQuery = Song::with(['artist', 'album'])
+            ->where('title', 'like', "%{$q}%");
+        $userId = Auth::id();
+
+        if ($userId !== null) {
+            $songsQuery->withExists([
+                'likedByUsers as is_liked' => fn ($query) => $query->where('users.id', $userId),
+            ]);
+        }
+
+        $songs = $songsQuery->take(10)->get();
+
+        if ($userId === null) {
+            $songs->each(fn (Song $song) => $song->setAttribute('is_liked', false));
+        }
+
         return response()->json([
             'status' => 'success',
             'data' => [
-                'songs' => Song::with(['artist', 'album'])
-                    ->where('title', 'like', "%{$q}%")
-                    ->take(10)
-                    ->get(),
+                'songs' => $songs,
                 'albums' => Album::with('artist')
                     ->where('title', 'like', "%{$q}%")
                     ->take(6)
@@ -74,7 +88,7 @@ class SearchController extends Controller
             ],
         ]);
     }
-    
+
     public function storeCategory(\Illuminate\Http\Request $request): \Illuminate\Http\JsonResponse
     {
         $validated = $request->validate([
