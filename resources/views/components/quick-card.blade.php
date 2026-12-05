@@ -1,4 +1,4 @@
-@props(['title', 'cover' => null, 'art' => null, 'href' => '#', 'playing' => false, 'liked' => false])
+@props(['title', 'cover' => null, 'art' => null, 'href' => '#', 'playing' => false, 'liked' => false, 'play' => null])
 
 <article {{ $attributes->class([
     'group relative flex h-[52px] items-center gap-2.5 overflow-hidden rounded bg-card pr-2 transition-colors duration-150',
@@ -20,7 +20,7 @@
         @if ($playing)
             <x-equalizer class="transition-opacity duration-150 group-hover:opacity-0" />
         @endif
-        <x-play-button size="sm" :icon="$playing ? 'pause' : 'play'" :label="($playing ? 'Pause ' : 'Play ').$title"
+        <x-play-button size="sm" :icon="$playing ? 'pause' : 'play'" :label="($playing ? 'Pause ' : 'Play ').$title" :data-play-collection="$play"
             class="shadow-play-sm absolute inset-0 z-10 opacity-0 duration-150 group-hover:opacity-100 focus-visible:opacity-100" />
     </div>
 </article>

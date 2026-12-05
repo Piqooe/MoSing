@@ -48,6 +48,7 @@
             <x-lucide-audio-waveform class="size-5 text-black" />
         </a>
 
+        <div data-swap="nav-compact" class="contents">
         @foreach ($nav as $item)
             <a href="{{ $item['href'] }}" title="{{ $item['label'] }}" aria-label="{{ $item['label'] }}"
                 @if ($item['active']) aria-current="page" @endif
@@ -58,6 +59,7 @@
                 <x-dynamic-component :component="'lucide-'.$item['icon']" class="size-6" />
             </a>
         @endforeach
+        </div>
         <a href="#" title="Your Library" aria-label="Your Library"
             class="flex size-12 shrink-0 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-card hover:text-white">
             <x-lucide-library class="size-6" />
@@ -95,7 +97,7 @@
             <span class="text-[22px] font-bold tracking-[-0.4px]">MoSing</span>
         </a>
 
-        <nav class="flex flex-col gap-0.5" aria-label="Main">
+        <nav data-swap="nav" class="flex flex-col gap-0.5" aria-label="Main">
             @foreach ($nav as $item)
                 <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
                     @class([
@@ -129,7 +131,7 @@
             @endforeach
         </div>
 
-        <div data-sidebar-scroll="library" class="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1">
+        <div data-sidebar-scroll="library" data-swap="library" class="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1">
             {{-- TITIK 2: Tombol "Create Playlist" --}}
             <button type="button" data-lib-type="playlist" onclick="{{ $createAction }}" class="flex shrink-0 items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-card cursor-pointer">
                 <span class="flex size-12 items-center justify-center rounded border border-border bg-card">

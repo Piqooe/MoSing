@@ -7,20 +7,20 @@
     $liked = (bool) ($song->is_liked ?? false);
 @endphp
 
-<div {{ $attributes->class([
+<div data-song-row="{{ $song->id }}" {{ $attributes->class([
     'group grid h-14 items-center gap-3 rounded-md px-2 transition-colors duration-150 md:gap-4 md:px-4',
     $grid,
-    $playing ? 'bg-accent/8 hover:bg-accent/12' : 'hover:bg-card-hover',
+    $playing ? 'bg-accent/8 hover:bg-accent/12' : 'hover:bg-card-hover data-active:bg-accent/8 data-active:hover:bg-accent/12',
 ]) }} @if ($playing) aria-current="true" @endif>
     <div class="relative hidden h-10 items-center justify-center md:flex">
         @if ($playing)
             <x-equalizer class="group-hover:hidden" />
-            <button type="button" aria-label="Pause {{ $song->title }}" class="hidden text-white group-hover:block">
+            <button type="button" data-play-song="{{ $song->id }}" aria-label="Pause {{ $song->title }}" class="hidden text-white group-hover:block">
                 <x-lucide-pause class="size-3.5 fill-current" />
             </button>
         @else
             <span data-track-number class="text-[15px] text-text-secondary tabular-nums group-hover:hidden">{{ $index }}</span>
-            <button type="button" aria-label="Play {{ $song->title }}" class="hidden text-white group-hover:block">
+            <button type="button" data-play-song="{{ $song->id }}" aria-label="Play {{ $song->title }}" class="hidden text-white group-hover:block">
                 <x-lucide-play class="size-3.5 fill-current" />
             </button>
         @endif
@@ -29,7 +29,7 @@
     <div class="flex min-w-0 items-center gap-3">
         <x-cover :src="$song->cover_url" :art="$song->artwork" :seed="$song->album->title ?? $song->title" class="size-10 rounded" />
         <div class="flex min-w-0 flex-col gap-1">
-            <a href="#" @class(['truncate text-[15px] leading-[18px] hover:underline', $playing ? 'text-accent' : 'text-white'])>{{ $song->title }}</a>
+            <a href="#" @class(['truncate text-[15px] leading-[18px] hover:underline', $playing ? 'text-accent' : 'text-white group-data-active:text-accent'])>{{ $song->title }}</a>
             <a href="#" class="truncate text-[13px] leading-4 text-text-secondary group-hover:text-white hover:underline">{{ $song->artist->name }}</a>
         </div>
     </div>

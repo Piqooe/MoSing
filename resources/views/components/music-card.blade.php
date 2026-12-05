@@ -6,6 +6,7 @@
     'href' => '#',
     'circle' => false,
     'label' => true,
+    'play' => null,
 ])
 
 <article {{ $attributes->class([
@@ -18,7 +19,7 @@
             :label="$circle || $label === false ? null : ($label === true ? $title : $label)"
             @class(['aspect-square w-full', $circle ? 'rounded-full' : 'rounded-md']) />
 
-        <x-play-button size="md" :label="'Play '.$title"
+        <x-play-button size="md" :label="'Play '.$title" :data-play-collection="$play"
             class="shadow-play absolute right-2 bottom-2 z-10 hidden translate-y-2 opacity-0 duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 md:inline-flex" />
     </div>
 

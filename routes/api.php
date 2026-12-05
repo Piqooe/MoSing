@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PlayerController;
 use App\Http\Controllers\Api\PlaylistController;
 use App\Http\Controllers\Api\SearchController;
 use App\Http\Controllers\Api\SongController;
@@ -25,6 +26,7 @@ Route::middleware('auth:sanctum')->group(function () {
 // Songs & Player
 Route::get('/songs/{song}', [SongController::class, 'show']);
 Route::post('/songs/{song}/play', [SongController::class, 'play']);
+Route::get('/player/queue', [PlayerController::class, 'queue'])->name('api.player.queue');
 
 // Playlists
 Route::get('/playlists', [PlaylistController::class, 'index']);

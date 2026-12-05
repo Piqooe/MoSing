@@ -1,11 +1,12 @@
-const scrollRoot = document.querySelector('[data-scroll-root]');
-const topbar = document.querySelector('[data-topbar]');
+import './navigation';
+import './player';
 
-if (scrollRoot && topbar) {
-    const update = () => topbar.toggleAttribute('data-scrolled', scrollRoot.scrollTop > 40);
-    scrollRoot.addEventListener('scroll', update, { passive: true });
-    update();
-}
+const scrollRoot = document.querySelector('[data-scroll-root]');
+const updateTopbar = () => {
+    document.querySelector('[data-topbar]')?.toggleAttribute('data-scrolled', (scrollRoot?.scrollTop ?? 0) > 40);
+};
+
+scrollRoot?.addEventListener('scroll', updateTopbar, { passive: true });
 
 document.addEventListener('click', (event) => {
     const button = event.target.closest('[data-history]');
@@ -28,7 +29,7 @@ const syncLikeButton = (button, liked) => {
     button.setAttribute('aria-label', `${liked ? 'Remove' : 'Save'} ${title} ${liked ? 'from' : 'to'} Liked Songs`);
     button.classList.toggle('text-accent', liked);
     button.classList.toggle('text-text-secondary', !liked);
-    button.classList.toggle('opacity-0', !liked);
+    if (!button.hasAttribute('data-like-persistent')) button.classList.toggle('opacity-0', !liked);
     button.querySelector('svg')?.classList.toggle('fill-current', liked);
 };
 
@@ -181,14 +182,16 @@ document.addEventListener('click', (event) => {
 });
 
 window.MoSingLikes = { initialize: initializeLikeButtons };
-initializeLikeButtons();
+window.MoSingToast = showToast;
 
-const homeLoading = document.querySelector('[data-home-loading]');
-const homeContent = document.querySelector('[data-home-content]');
-const homeError = document.querySelector('[data-home-error]');
-const homeRetry = document.querySelector('[data-home-retry]');
+const initHome = () => {
+    const homeLoading = document.querySelector('[data-home-loading]');
+    const homeContent = document.querySelector('[data-home-content]');
+    const homeError = document.querySelector('[data-home-error]');
+    const homeRetry = document.querySelector('[data-home-retry]');
 
-if (homeLoading && homeContent && homeError) {
+    if (!homeLoading || !homeContent || !homeError) return;
+
     const loadHomeContent = async () => {
         homeError.hidden = true;
         homeLoading.hidden = false;
@@ -218,4 +221,13 @@ if (homeLoading && homeContent && homeError) {
 
     homeRetry?.addEventListener('click', loadHomeContent);
     loadHomeContent();
-}
+};
+
+const initPage = () => {
+    updateTopbar();
+    initializeLikeButtons();
+    initHome();
+};
+
+document.addEventListener('mosing:navigated', initPage);
+initPage();

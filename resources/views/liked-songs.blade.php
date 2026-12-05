@@ -33,7 +33,7 @@
     <div class="bg-linear-to-b from-white/4 to-transparent px-4 pt-2 pb-3 md:px-6 md:py-6">
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-6 md:gap-7">
-                <x-play-button size="xl" label="Play Liked Songs" class="size-[52px]! shadow-play" />
+                <x-play-button size="xl" label="Play Liked Songs" data-play-collection="liked" class="size-[52px]! shadow-play" />
                 <button type="button" aria-label="Shuffle Liked Songs" aria-pressed="true"
                     class="flex text-accent transition hover:scale-105">
                     <x-lucide-shuffle class="size-6 md:size-7" />
@@ -56,7 +56,7 @@
 
     <section data-liked-songs-content class="px-2 pb-8 md:px-6" aria-label="Liked songs">
         <x-track-list-header class="mb-2" meta="Date added" />
-        <div data-liked-song-list class="flex flex-col">
+        <div data-liked-song-list data-play-queue class="flex flex-col">
             @foreach ($songs as $song)
                 <x-track-row :song="$song" :index="$loop->iteration" :meta="$song->added_at"
                     data-liked-song-row

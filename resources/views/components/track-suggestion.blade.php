@@ -6,7 +6,7 @@
 ]) }}>
     <div class="hidden h-10 items-center justify-center md:flex">
         <span class="text-[15px] text-text-secondary tabular-nums group-hover:hidden">{{ $index }}</span>
-        <button type="button" aria-label="Play {{ $song->title }}" class="hidden text-white group-hover:block">
+        <button type="button" data-play-song="{{ $song->id }}" aria-label="Play {{ $song->title }}" class="hidden text-white group-hover:block">
             <x-lucide-play class="size-3.5 fill-current" />
         </button>
     </div>

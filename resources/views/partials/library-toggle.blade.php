@@ -1,4 +1,4 @@
-<script>
+<script data-navigate-rerun>
     (() => {
         const tokenOf = (form) => form.querySelector('input[name="_token"]')?.value ?? '';
 
@@ -34,7 +34,8 @@
             if (filter) window.libraryFilter?.apply(filter);
         };
 
-        document.querySelectorAll('form[data-library-toggle]').forEach((form) => {
+        document.querySelectorAll('form[data-library-toggle]:not([data-bound])').forEach((form) => {
+            form.dataset.bound = '';
             form.addEventListener('submit', async (event) => {
                 event.preventDefault();
 

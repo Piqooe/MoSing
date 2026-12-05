@@ -17,7 +17,7 @@
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-5 md:gap-7">
                 @if ($hasSongs)
-                    <x-play-button size="xl" label="Play {{ $album->title }}" class="shadow-play" />
+                    <x-play-button size="xl" label="Play {{ $album->title }}" data-play-collection="album:{{ $album->id }}" class="shadow-play" />
                     <button type="button" aria-label="Shuffle" aria-pressed="true" class="flex text-accent transition hover:scale-105">
                         <x-lucide-shuffle class="size-6 md:size-7" />
                     </button>
@@ -56,7 +56,7 @@
     @if ($hasSongs)
         <section class="px-2 md:px-6" aria-label="Tracklist">
             <x-track-list-header meta="Plays" :album="false" class="mb-2" />
-            <div class="flex flex-col">
+            <div data-play-queue class="flex flex-col">
                 @foreach ($songs as $song)
                     <x-track-row :song="$song" :index="$song->track_number ?? $loop->iteration"
                         :playing="$song->id === $nowPlaying?->id" :show-album="false" />
@@ -80,7 +80,7 @@
             <x-section-header :title="'More by '.$album->artist->name" :href="route('artists.show', $album->artist)" link-text="See discography" />
             <div class="{{ $rail }}">
                 @foreach ($moreByArtist as $other)
-                    <x-music-card :title="$other->title" :subtitle="collect([$other->release_year, ucfirst($other->type ?? 'album')])->filter()->implode(' • ')"
+                    <x-music-card :play="'album:'.$other->id" :title="$other->title" :subtitle="collect([$other->release_year, ucfirst($other->type ?? 'album')])->filter()->implode(' • ')"
                         :cover="$other->cover_url" :art="$other->artwork" :href="route('albums.show', $other)" />
                 @endforeach
             </div>

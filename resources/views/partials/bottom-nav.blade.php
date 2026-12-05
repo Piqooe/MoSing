@@ -7,7 +7,7 @@
     ];
 @endphp
 
-<nav class="shrink-0 border-t border-border bg-linear-to-b from-bg/90 to-black px-2 pt-2.5 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden" aria-label="Main">
+<nav data-swap="bottom-nav" class="shrink-0 border-t border-border bg-linear-to-b from-bg/90 to-black px-2 pt-2.5 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden" aria-label="Main">
     <ul class="flex">
         @foreach ($tabs as $tab)
             <li class="flex-1">

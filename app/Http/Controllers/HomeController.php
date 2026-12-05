@@ -75,12 +75,13 @@ class HomeController extends Controller
             'cover_url' => $item->cover_url,
             'artwork' => (array) $item->artwork,
             'is_playing' => $playing,
+            'play' => $type.':'.$item->id,
         ];
 
         $recentlyPlayed = collect([
             isset($playlists['chill-vibes']) ? $quick('playlist', $playlists['chill-vibes'], true) : null,
             isset($albums['midnight-echoes']) ? $quick('album', $albums['midnight-echoes']) : null,
-            (object) ['type' => 'liked', 'title' => 'Liked Songs', 'cover_url' => null, 'artwork' => null, 'is_playing' => false],
+            (object) ['type' => 'liked', 'title' => 'Liked Songs', 'cover_url' => null, 'artwork' => null, 'is_playing' => false, 'play' => 'liked'],
             isset($playlists['focus-flow']) ? $quick('playlist', $playlists['focus-flow']) : null,
             isset($albums['senja-di-kota']) ? $quick('album', $albums['senja-di-kota']) : null,
             isset($playlists['late-night-drive']) ? $quick('playlist', $playlists['late-night-drive']) : null,

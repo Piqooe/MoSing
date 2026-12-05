@@ -32,7 +32,7 @@
             @if ($hasSongs)
                 <div class="flex items-center gap-5">
                     <button type="button" aria-label="Shuffle" aria-pressed="true" class="flex text-accent transition hover:scale-105"><x-lucide-shuffle class="size-6" /></button>
-                    <x-play-button size="xl" label="Play {{ $playlist->title }}" class="size-[52px]!" />
+                    <x-play-button size="xl" label="Play {{ $playlist->title }}" data-play-collection="playlist:{{ $playlist->id }}" class="size-[52px]!" />
                 </div>
             @endif
         </div>
@@ -40,7 +40,7 @@
         <div class="hidden items-center justify-between md:flex">
             <div class="flex items-center gap-7">
                 @if ($hasSongs)
-                    <x-play-button size="xl" label="Play {{ $playlist->title }}" class="shadow-play" />
+                    <x-play-button size="xl" label="Play {{ $playlist->title }}" data-play-collection="playlist:{{ $playlist->id }}" class="shadow-play" />
                     <button type="button" aria-label="Shuffle" aria-pressed="true" class="flex text-accent transition hover:scale-105"><x-lucide-shuffle class="size-7" /></button>
                 @endif
                 @unless ($ownedByMe)
@@ -66,7 +66,7 @@
     @if ($hasSongs)
         <section class="px-2 md:px-6" aria-label="Tracklist">
             <x-track-list-header class="mb-2" />
-            <div class="flex flex-col">
+            <div data-play-queue class="flex flex-col">
                 @foreach ($songs as $song)
                     <x-track-row :song="$song" :index="$song->pivot->position ?? $loop->iteration"
                         :playing="$song->id === $nowPlaying?->id"

@@ -273,20 +273,24 @@
                     duration: s.duration, is_liked: Boolean(s.is_liked),
                 }),
                 artist: (a) => ({
-                    key: `artist-${a.id}`, type: 'artist', title: a.name, subtitle: 'Artist', href: `${pageUrl.artist}/${a.slug}`,
+                    key: `artist-${a.id}`, id: a.id, type: 'artist', title: a.name, subtitle: 'Artist', href: `${pageUrl.artist}/${a.slug}`,
                     src: a.photo_url, art: a.artwork, seed: a.name,
                 }),
                 album: (a) => ({
-                    key: `album-${a.id}`, type: 'album', title: a.title, href: `${pageUrl.album}/${a.slug}`,
+                    key: `album-${a.id}`, id: a.id, type: 'album', title: a.title, href: `${pageUrl.album}/${a.slug}`,
                     subtitle: [a.release_year, a.artist?.name].filter(Boolean).join(' • '),
                     src: a.cover_url, art: a.artwork, seed: a.title,
                 }),
                 playlist: (p) => ({
-                    key: `playlist-${p.id}`, type: 'playlist', title: p.title, href: `${pageUrl.playlist}/${p.slug}`,
+                    key: `playlist-${p.id}`, id: p.id, type: 'playlist', title: p.title, href: `${pageUrl.playlist}/${p.slug}`,
                     subtitle: `Playlist • ${p.songs_count ?? 0} songs`,
                     src: p.cover_url, art: p.artwork, seed: p.title,
                 }),
             };
+
+            const playAttr = (item) => item.type === 'song'
+                ? `data-play-song="${esc(item.id)}"`
+                : `data-play-collection="${esc(item.type)}:${esc(item.id)}"`;
 
             const typeLabel = { song: 'Song', artist: 'Artist', album: 'Album', playlist: 'Playlist' };
 
@@ -336,7 +340,7 @@
                             ${recent
                         ? `<button type="button" data-recent-remove="${esc(item.key)}" aria-label="Remove ${esc(item.title)} from recent searches"
                                         class="absolute top-2 right-2 z-20 flex size-6 items-center justify-center rounded-full bg-black/70 text-white transition hover:scale-110 hover:bg-black">${icon('x')}</button>`
-                        : `<button type="button" aria-label="Play ${esc(item.title)}"
+                        : `<button type="button" ${playAttr(item)} aria-label="Play ${esc(item.title)}"
                                         class="shadow-play absolute right-2 bottom-2 z-20 hidden size-11 translate-y-2 items-center justify-center rounded-full bg-accent pl-[3px] text-black opacity-0 transition duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 focus-visible:translate-y-0 focus-visible:opacity-100 md:inline-flex">${icon('play')}</button>`}
                         </div>
                         <a href="${esc(item.href ?? '#')}" data-item="${esc(item.key)}" ${recent ? `data-recent-open="${esc(item.title)}"` : ''}
@@ -346,13 +350,13 @@
             };
 
             const songRow = (item) => `
-                    <div class="group relative grid h-14 grid-cols-[40px_minmax(0,1fr)_auto_auto] items-center gap-3.5 rounded-md px-3 transition-colors duration-150 hover:bg-card-hover">
+                    <div data-song-row="${esc(item.id)}" class="group relative grid h-14 grid-cols-[40px_minmax(0,1fr)_auto_auto] items-center gap-3.5 rounded-md px-3 transition-colors duration-150 hover:bg-card-hover">
                         <div class="relative size-10">
                             ${cover({ src: item.src, art: item.art, seed: item.seed, classes: 'size-10 rounded' })}
-                            <span class="absolute inset-0 hidden items-center justify-center rounded bg-black/60 group-hover:flex" aria-hidden="true">${icon('play-sm')}</span>
+                            <button type="button" ${playAttr(item)} aria-label="Play ${esc(item.title)}" class="absolute inset-0 z-20 hidden items-center justify-center rounded bg-black/60 text-white group-hover:flex focus-visible:flex">${icon('play-sm')}</button>
                         </div>
                         <div class="flex min-w-0 flex-col gap-1">
-                            <a href="${esc(item.href ?? '#')}" data-item="${esc(item.key)}" class="truncate text-[15px] leading-[18px] text-white outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-accent">${esc(item.title)}</a>
+                            <a href="${esc(item.href ?? '#')}" data-item="${esc(item.key)}" class="truncate text-[15px] leading-[18px] text-white outline-none group-data-active:text-accent after:absolute after:inset-0 after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-accent">${esc(item.title)}</a>
                             <span class="truncate text-[13px] leading-4 text-text-secondary group-hover:text-white">${esc(item.subtitle)}</span>
                         </div>
                         <button type="button" data-song-like data-song-id="${esc(item.id)}" data-song-title="${esc(item.title)}"
@@ -373,7 +377,7 @@
                                 <span class="rounded-full bg-black/70 px-2.5 py-1 text-[13px] font-semibold text-white">${typeLabel[item.type]}</span>
                                 ${item.type !== 'artist' && item.subtitle ? `<span class="truncate">${esc(item.subtitle)}</span>` : ''}
                             </div>
-                            <button type="button" aria-label="Play ${esc(item.title)}"
+                            <button type="button" ${playAttr(item)} aria-label="Play ${esc(item.title)}"
                                 class="shadow-play absolute right-5 bottom-5 z-10 inline-flex size-12 items-center justify-center rounded-full bg-accent pl-[3px] text-black transition hover:scale-105 hover:brightness-110">${icon('play')}</button>
                         </article>
                     </section>`;
@@ -381,7 +385,7 @@
             const songsSection = (songs, { limit = 4, showAll = false } = {}) => `
                     <section class="flex min-w-0 flex-col gap-3 md:gap-4">
                         ${heading('Songs', showAll && songs.length > limit ? 'songs' : null)}
-                        <div class="-mx-3 flex flex-col">${songs.slice(0, limit).map(songRow).join('')}</div>
+                        <div data-play-queue class="-mx-3 flex flex-col">${songs.slice(0, limit).map(songRow).join('')}</div>
                     </section>`;
 
             const rail = 'flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-px-4 -mx-4 px-4 scrollbar-none *:snap-start md:mx-0 md:grid md:grid-cols-4 md:gap-3 md:overflow-visible md:px-0 xl:grid-cols-6 md:max-xl:[&>*:nth-child(n+5)]:hidden';
@@ -604,7 +608,8 @@
                 if (item) {
                     e.preventDefault();
                     addRecent(item);
-                    if (item.href) window.location.href = item.href;
+                    if (item.href) window.MoSingNavigate ? window.MoSingNavigate(item.href) : window.location.assign(item.href);
+                    else link.closest('.group')?.querySelector('[data-play-song]')?.click();
                 }
             });
 

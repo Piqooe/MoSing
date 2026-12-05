@@ -77,7 +77,7 @@ class AppLayoutComposer
 
     private function nowPlaying(object $user): ?Song
     {
-        $query = Song::with(['artist', 'album'])->whereHas('album');
+        $query = Song::with(['artist', 'album'])->whereNotNull('audio_url');
 
         $song = ($user->id ?? null) && method_exists($user, 'likedSongs')
             ? (clone $query)->whereIn('songs.id', $user->likedSongs()->select('songs.id'))->first()

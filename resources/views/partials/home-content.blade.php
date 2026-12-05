@@ -29,7 +29,7 @@
         <x-section-header title="Recently Played" class="hidden md:flex" />
         <div class="grid grid-cols-2 gap-2 md:gap-3 xl:grid-cols-4 max-md:[&>*:nth-child(n+7)]:hidden md:max-xl:[&>*:nth-child(n+5)]:hidden">
             @foreach ($recentlyPlayed as $item)
-                <x-quick-card :title="$item->title" :cover="$item->cover_url" :art="$item->artwork"
+                <x-quick-card :play="$item->play" :title="$item->title" :cover="$item->cover_url" :art="$item->artwork"
                     :playing="$item->is_playing" :liked="$item->type === 'liked'"
                     :href="$item->type === 'liked' ? route('liked-songs') : '#'" />
             @endforeach
@@ -53,7 +53,7 @@
                     <p class="line-clamp-2 max-w-[520px] text-sm leading-[21px] text-text-secondary">{{ $newRelease->description }}</p>
                 @endif
                 <div class="mt-4 flex items-center gap-3">
-                    <x-button variant="primary" icon="play">Play</x-button>
+                    <x-button variant="primary" icon="play" :data-play-collection="isset($newRelease->id) ? 'album:'.$newRelease->id : null">Play</x-button>
                     <x-button variant="secondary" icon="plus">Save to Library</x-button>
                     <button type="button" aria-label="More options"
                         class="flex size-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-white">
@@ -65,7 +65,7 @@
 
         <div class="{{ $rail }} md:hidden!">
             @foreach ($newReleases as $album)
-                <x-music-card :title="$album->title" :subtitle="$album->artist->name.' • '.$album->type"
+                <x-music-card :play="'album:'.$album->id" :title="$album->title" :subtitle="$album->artist->name.' • '.$album->type"
                     :cover="$album->cover_url" :art="$album->artwork" />
             @endforeach
         </div>
@@ -73,7 +73,7 @@
 
     <section class="flex flex-col gap-3 md:gap-4">
         <x-section-header title="Popular Songs" eyebrow="This week on MoSing" href="#" link-text="See more" />
-        <div class="-mx-2 flex flex-col md:mx-0">
+        <div data-play-queue class="-mx-2 flex flex-col md:mx-0">
             @foreach ($popularSongs as $song)
                 <x-track-row :song="$song" :index="$loop->iteration" :playing="$song->id === ($nowPlaying?->id ?? null)" />
             @endforeach
@@ -84,7 +84,7 @@
         <x-section-header title="Featured Albums" href="#" />
         <div class="{{ $rail }}">
             @foreach ($featuredAlbums as $album)
-                <x-music-card :title="$album->title" :subtitle="$album->release_year.' • '.$album->artist->name"
+                <x-music-card :play="'album:'.$album->id" :title="$album->title" :subtitle="$album->release_year.' • '.$album->artist->name"
                     :cover="$album->cover_url" :art="$album->artwork" />
             @endforeach
         </div>
@@ -94,7 +94,7 @@
         <x-section-header title="Featured Playlists" :eyebrow="'Made for '.$firstName" href="#" />
         <div class="{{ $rail }}">
             @foreach ($featuredPlaylists as $playlist)
-                <x-music-card :title="$playlist->title" :subtitle="$playlist->description"
+                <x-music-card :play="'playlist:'.$playlist->id" :title="$playlist->title" :subtitle="$playlist->description"
                     :cover="$playlist->cover_url" :art="$playlist->artwork" />
             @endforeach
         </div>
@@ -104,7 +104,7 @@
         <x-section-header title="Recommended Artists" href="#" />
         <div class="{{ $rail }}">
             @foreach ($recommendedArtists as $artist)
-                <x-music-card circle :title="$artist->name" subtitle="Artist"
+                <x-music-card circle :play="'artist:'.$artist->id" :title="$artist->name" subtitle="Artist"
                     :cover="$artist->photo_url" :art="$artist->artwork" />
             @endforeach
         </div>
@@ -114,7 +114,7 @@
         <x-section-header title="Recommended Music" eyebrow="Based on your recent listening" href="#" />
         <div class="{{ $rail }}">
             @foreach ($recommendedMusic as $album)
-                <x-music-card :title="$album->title" :subtitle="$album->artist->name"
+                <x-music-card :play="'album:'.$album->id" :title="$album->title" :subtitle="$album->artist->name"
                     :cover="$album->cover_url" :art="$album->artwork" />
             @endforeach
         </div>

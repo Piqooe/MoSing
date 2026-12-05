@@ -21,7 +21,7 @@
     </header>
 
     @if ($songs->isNotEmpty())
-        <section class="px-2 pb-6 md:px-6">
+        <section data-play-queue class="px-2 pb-6 md:px-6">
             <h2 class="mb-3 px-2 text-lg font-bold md:px-0">Popular</h2>
             @foreach ($songs as $song)
                 <x-track-row :song="$song" :index="$loop->iteration" />
@@ -34,7 +34,7 @@
             <h2 class="mb-3 text-lg font-bold">Albums</h2>
             <div class="flex flex-wrap gap-4">
                 @foreach ($albums as $album)
-                    <x-music-card :title="$album->title" :subtitle="$album->release_year.' • '.$artist->name"
+                    <x-music-card :play="'album:'.$album->id" :title="$album->title" :subtitle="$album->release_year.' • '.$artist->name"
                         :cover="$album->cover_url" :art="$album->artwork" :href="route('albums.show', $album)" />
                 @endforeach
             </div>
