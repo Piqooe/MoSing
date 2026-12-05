@@ -39,6 +39,16 @@ class HomeController extends Controller
 
     public function index(): View
     {
+        return view('home');
+    }
+
+    public function content(): View
+    {
+        return view('partials.home-content', $this->homeData());
+    }
+
+    private function homeData(): array
+    {
         $user = $this->resolveUser();
 
         $albums = Album::with('artist')
@@ -95,7 +105,7 @@ class HomeController extends Controller
             ->filter()
             ->values();
 
-        return view('home', [
+        return [
             'user' => $user,
             'greeting' => Format::greeting(),
             'genres' => ['All', 'Pop', 'Indie', 'Lo-fi', 'Jazz', 'Podcasts'],
@@ -108,7 +118,7 @@ class HomeController extends Controller
             'featuredPlaylists' => $playlists->values(),
             'recommendedArtists' => $pick($artists, ['luna-arden', 'sora-malik', 'nova', 'elio-hart', 'nadia-rae', 'aruna']),
             'recommendedMusic' => $pick($albums, ['electric-bloom', 'quiet-storms', 'lost-in-tokyo', 'velvet-nights', 'wildflower-season', 'after-rain']),
-        ]);
+        ];
     }
 
     public function likedSongs(): View

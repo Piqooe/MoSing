@@ -161,3 +161,40 @@ document.addEventListener('click', (event) => {
 
 window.MoSingLikes = { initialize: initializeLikeButtons };
 initializeLikeButtons();
+
+const homeLoading = document.querySelector('[data-home-loading]');
+const homeContent = document.querySelector('[data-home-content]');
+const homeError = document.querySelector('[data-home-error]');
+const homeRetry = document.querySelector('[data-home-retry]');
+
+if (homeLoading && homeContent && homeError) {
+    const loadHomeContent = async () => {
+        homeError.hidden = true;
+        homeLoading.hidden = false;
+        homeContent.hidden = true;
+        homeContent.setAttribute('aria-busy', 'true');
+
+        try {
+            const response = await fetch(homeContent.dataset.homeUrl, {
+                headers: { Accept: 'text/html' },
+            });
+
+            if (!response.ok) {
+                throw new Error(`Home content request failed: ${response.status}`);
+            }
+
+            homeContent.innerHTML = await response.text();
+            homeContent.hidden = false;
+            homeContent.setAttribute('aria-busy', 'false');
+            homeLoading.hidden = true;
+            initializeLikeButtons(homeContent);
+        } catch (error) {
+            console.error('Unable to load Home content:', error);
+            homeLoading.hidden = true;
+            homeError.hidden = false;
+        }
+    };
+
+    homeRetry?.addEventListener('click', loadHomeContent);
+    loadHomeContent();
+}

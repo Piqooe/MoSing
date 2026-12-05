@@ -4,7 +4,14 @@
         ['label' => 'Search', 'icon' => 'search', 'href' => route('search'), 'active' => request()->routeIs('search')],
     ];
     $libraryFilters = ['Playlists', 'Artists', 'Albums'];
-    $libraryEmpty = fn ($item) => false;
+    $currentPlaylist = request()->routeIs('playlists.show') ? request()->route('slug') : null;
+    $libraryHref = fn ($item) => $item->type === 'liked'
+        ? route('liked-songs')
+        : ($item->type === 'playlist' && ($item->slug ?? null) ? route('playlists.show', $item->slug) : '#');
+    $libraryActive = fn ($item) => $item->type === 'liked'
+        ? request()->routeIs('liked-songs')
+        : ($item->type === 'playlist' && $currentPlaylist !== null && ($item->slug ?? null) === $currentPlaylist);
+    $libraryEmpty = fn ($item) => empty((array) ($item->artwork ?? [])) && empty($item->cover_url);
 
     // Ambil playlist asli milik user yang sedang login (jika ada)
     $myPlaylists = auth()->check()
